@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 1. NestJS 애플리케이션 서비스
+  app:
+    build:
+      context: . 
+      dockerfile: Dockerfile
+    container_name: finnote_app
+    restart: always
+    ports:
+      - "3000:3000" # 포트 변경 (8080 -> 3000)
+    volumes:
+      - ./backend:/usr/src/app # 로컬 backend 폴더와 컨테이너 연결
+      - /usr/src/app/node_modules 
+    depends_on:
+      - db
+    environment:
+      # 환경 변수 이름 변경 (NestJS TypeORM용)
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: user  
+      DB_PASSWORD: password 
+      DB_NAME: finnote_db
+
+  # 2. PostgreSQL 데이터베이스 서비스
+  db:
+    image: postgres:14-alpine
+    container_name: postgres_db_finnote
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: finnote_db
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init/init.sql:/docker-entrypoint-initdb.d/init.sql # 이니셜 스크립트가 필요 없다면 제거 가능
+volumes:
+  postgres_data:
