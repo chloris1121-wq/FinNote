@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto'; // DTO import
+import bcrypt from 'node_modules/bcryptjs';
 
 @Injectable() // 이 클래스를 다른 곳에서 주입받을 수 있게 함
 export class UsersService {
@@ -16,9 +17,18 @@ export class UsersService {
 
   // C: 사용자 생성 (회원 가입)
   async create(createUserDto: CreateUserDto): Promise<User> {
+
+    // 입력받은 비밀번호 hashing
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10); // saltRounds = 10
+    console.log('hash_test: ', hashedPassword)
+
     // 1. DTO 데이터를 바탕으로 User Entity 객체 생성
-    const newUser = this.usersRepository.create(createUserDto); 
-    // 실제 구현 시 비밀번호 해싱(Hash) 로직이 여기에 추가되어야 함
+    const newUser = this.usersRepository.create({
+      email: createUserDto.email,
+      passwordHash: hashedPassword, // DB 컬럼명
+      nickname: createUserDto.nickname,
+    });
+    console.log('hash_test: ', newUser)
 
     try {
       // 2. DB에 저장

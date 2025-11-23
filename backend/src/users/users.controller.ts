@@ -7,6 +7,7 @@ import { CreateUserDto } from './dto/create-user.dto'; // DTO import
 import { NotFoundException } from '@nestjs/common';
 
 @Controller('users') // 이 Controller의 기본 경로: /users
+//@Version('1')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -16,6 +17,7 @@ export class UsersController {
   async create(@Body() createUserDto: CreateUserDto): Promise<User> {
     // 1. 클라이언트 요청(Body)을 DTO로 받음 (유효성 검사 자동 적용됨)
     // 2. Service에 로직을 위임하고, 결과를 클라이언트에게 반환
+    console.log('dto:', createUserDto);
     return this.usersService.create(createUserDto);
   }
 
